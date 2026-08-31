@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161d;
+  --surface2: #1a1e28;
+  --surface3: #222736;
+  --border: #2a2f3d;
+  --border2: #363c50;
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555d70;
+  --accent: #4f7cff;
+  --accent-dim: #1e2d5a;
+  --green: #3ecf8e;
+  --green-bg: #0d2a1e;
+  --amber: #f5a623;
+  --amber-bg: #2a1d08;
+  --red: #f25f5c;
+  --red-bg: #2a0f0f;
+  --purple: #b57bee;
+  --purple-bg: #1e1228;
+  --teal: #38c9c9;
+  --teal-bg: #0a2020;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --shadow: 0 4px 24px rgba(0,0,0,.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.sidebar-brand:hover .brand-sub { color: var(--text2); }
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: .02em;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+  font-family: var(--mono);
+}
+
+.brand-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  box-shadow: 0 0 8px var(--green);
+}
+
+.nav-section {
+  padding: .75rem 1rem .25rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 1.25rem;
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 13px;
+  font-family: var(--font);
+  cursor: pointer;
+  text-align: left;
+  border-radius: 0;
+  transition: color .15s, background .15s;
+  position: relative;
+}
+
+.nav-btn:hover { color: var(--text); background: var(--surface2); }
+
+.nav-btn.active {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.nav-btn.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+
+.nav-count {
+  margin-left: auto;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 1px 6px;
+  border-radius: 100px;
+  background: var(--surface3);
+  color: var(--text3);
+}
+
+.nav-btn.active .nav-count {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.nav-count.alert {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.nav-icon { font-size: 14px; width: 16px; text-align: center; flex-shrink: 0; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-data-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text2);
+  font-size: 12px;
+  font-family: var(--font);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: left;
+}
+.sidebar-data-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+.sidebar-data-btn span { font-size: 14px; width: 16px; text-align: center; flex-shrink: 0; }
+
+/* ── Backup reminder banner ── */
+.backup-banner {
+  background: var(--amber-bg);
+  border: 1px solid #5a3a08;
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.2rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #f5d08a;
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+.backup-banner .bb-icon { font-size: 18px; flex-shrink: 0; }
+.backup-banner .bb-text { flex: 1; }
+.backup-banner .bb-text strong { color: var(--amber); display: block; margin-bottom: 2px; }
+.backup-btn { background: var(--amber); border: none; color: #1a1000; border-radius: var(--radius); padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; transition: opacity .15s; }
+.backup-btn:hover { opacity: .85; }
+.backup-dismiss { background: none; border: none; color: #f5d08a; font-size: 16px; cursor: pointer; flex-shrink: 0; opacity: .6; }
+.backup-dismiss:hover { opacity: 1; }
+
+/* ── Urgent cap warning banner ── */
+.cap-banner {
+  background: #1a0d2e;
+  border: 1px solid #4a1a7a;
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.2rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #d4a8f0;
+  animation: fadeIn .3s ease;
+}
+.cap-banner .cb-icon { font-size: 18px; flex-shrink: 0; }
+.cap-banner .cb-text { flex: 1; }
+.cap-banner .cb-text strong { color: var(--purple); display: block; margin-bottom: 2px; }
+.cap-btn { background: var(--purple); border: none; color: #fff; border-radius: var(--radius); padding: 5px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); white-space: nowrap; flex-shrink: 0; transition: opacity .15s; }
+.cap-btn:hover { opacity: .85; }
+.cap-dismiss { background: none; border: none; color: #d4a8f0; font-size: 16px; cursor: pointer; flex-shrink: 0; opacity: .6; }
+.cap-dismiss:hover { opacity: 1; }
+
+/* ── Icon picker ── */
+.icon-picker {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 8px; max-height: 160px; overflow-y: auto;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px;
+}
+.icon-opt {
+  width: 34px; height: 34px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  border: 2px solid transparent;
+  background: var(--surface3);
+  transition: all .12s;
+}
+.icon-opt:hover { background: var(--surface); border-color: var(--border2); transform: scale(1.1); }
+.icon-opt.selected { border-color: var(--accent); background: var(--accent-dim); }
+.icon-preview {
+  width: 42px; height: 42px; border-radius: var(--radius);
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+/* ── Main ── */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 2rem 2.5rem;
+  min-height: 100vh;
+}
+
+/* ── Stats row ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.1rem;
+  transition: border-color .2s, background .2s, transform .1s;
+  cursor: pointer;
+  user-select: none;
+}
+
+.stat-card:hover { border-color: var(--border2); background: var(--surface2); transform: translateY(-1px); }
+.stat-card:active { transform: scale(.98); }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.stat-val {
+  font-size: 28px;
+  font-weight: 600;
+  font-family: var(--mono);
+  line-height: 1;
+}
+
+.stat-val.c-blue  { color: var(--accent); }
+.stat-val.c-green { color: var(--green); }
+.stat-val.c-amber { color: var(--amber); }
+.stat-val.c-red   { color: var(--red); }
+.stat-val.c-gray  { color: var(--text2); }
+
+/* ── Alert banner ── */
+.alert-banner {
+  background: var(--red-bg);
+  border: 1px solid #5a1a1a;
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.2rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #f7a0a0;
+}
+
+.alert-banner .ab-icon { font-size: 18px; flex-shrink: 0; }
+.alert-banner .ab-text { flex: 1; }
+.alert-banner .ab-text strong { color: var(--red); }
+.alert-link { background: none; border: none; color: var(--red); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+
+/* ── Page header ── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title { font-size: 20px; font-weight: 600; }
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-wrap .s-icon {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+select.filter-sel {
+  height: 36px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+
+select.filter-sel:focus { border-color: var(--accent); }
+
+/* ── Buttons ── */
+.btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  transition: all .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn:hover { background: var(--surface3); border-color: var(--border2); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover { background: #3d6be0; border-color: #3d6be0; }
+
+.btn-danger {
+  background: var(--red-bg);
+  border-color: #5a1a1a;
+  color: var(--red);
+}
+
+.btn-danger:hover { background: #3a1010; }
+
+.btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* ── Table ── */
+.table-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-scroll { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead tr {
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  background: var(--surface2);
+  transition: color .15s;
+}
+
+th:hover { color: var(--text); }
+th .sort-arrow { margin-left: 4px; opacity: .5; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+
+td {
+  padding: 10px 14px;
+  vertical-align: middle;
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-mentor  { background: var(--teal-bg);   color: var(--teal); }
+.badge-mentee  { background: var(--purple-bg);  color: var(--purple); }
+.badge-friend  { background: var(--accent-dim); color: var(--accent); }
+.badge-network { background: var(--surface3);   color: var(--text2); }
+.badge-partner { background: #1a2008;           color: #a8d060; }
+.badge-client  { background: #1a2008;           color: #a8d060; }
+.badge-advocate{ background: var(--amber-bg);   color: var(--amber); }
+.badge-archive { background: var(--surface3);   color: var(--text3); text-decoration: line-through; }
+
+.badge-strong   { background: var(--green-bg);  color: var(--green); }
+.badge-advocate2{ background: var(--accent-dim);color: var(--accent); }
+.badge-friendly { background: var(--amber-bg);  color: var(--amber); }
+.badge-new      { background: var(--surface3);  color: var(--text2); }
+
+/* ── Health dot ── */
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--mono);
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+
+.health-hot  { background: var(--green-bg); color: var(--green); }
+.health-warm { background: var(--amber-bg); color: var(--amber); }
+.health-cold { background: var(--red-bg);   color: var(--red); }
+.health-none { background: var(--surface3); color: var(--text3); }
+
+.health-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.health-hot .health-dot  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.health-warm .health-dot { background: var(--amber); }
+.health-cold .health-dot { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+.health-none .health-dot { background: var(--text3); }
+
+/* ── Avatar ── */
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  border: 1px solid var(--border);
+}
+
+.name-cell { display: flex; align-items: center; gap: 10px; }
+.name-text  { font-weight: 500; color: var(--text); }
+.name-sub   { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* ── Action buttons ── */
+.action-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+.icon-btn {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all .15s;
+}
+
+.icon-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+.icon-btn.edit:hover  { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-dim); }
+.icon-btn.log:hover   { color: var(--green);  border-color: var(--green-bg);  background: var(--green-bg); }
+.icon-btn.del:hover   { color: var(--red);    border-color: var(--red-bg);    background: var(--red-bg); }
+
+/* ── No results ── */
+.no-data {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text3);
+}
+
+.no-data .nd-icon { font-size: 32px; margin-bottom: .75rem; }
+.no-data .nd-title { font-size: 15px; color: var(--text2); margin-bottom: .35rem; }
+
+/* ── Cold alert cards ── */
+.cold-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.cold-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem;
+  transition: border-color .2s;
+}
+
+.cold-card:hover { border-color: var(--red); }
+
+.cold-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cold-name  { font-weight: 600; font-size: 14px; }
+.cold-role  { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.cold-meta  { font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.6; }
+.cold-meta strong { color: var(--red); }
+
+.cold-actions { display: flex; gap: 8px; }
+.cold-actions a, .cold-actions button {
+  flex: 1;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: var(--font);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text2);
+  transition: all .15s;
+}
+
+.cold-actions a:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+.cold-actions button:hover { color: var(--green); border-color: var(--green-bg); background: var(--green-bg); }
+
+/* ── Group cards ── */
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.group-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.group-card:hover {
+  border-color: var(--accent);
+  background: var(--surface2);
+  transform: translateY(-2px);
+}
+
+.group-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.group-count { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+
+.health-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.hp { padding: 2px 7px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+.hp-hot  { background: var(--green-bg); color: var(--green); }
+.hp-warm { background: var(--amber-bg); color: var(--amber); }
+.hp-cold { background: var(--red-bg);   color: var(--red); }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 16px 32px;
+  z-index: 100;
+  overflow-y: auto;
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 580px;
+  position: relative;
+  box-shadow: var(--shadow);
+  animation: modal-in .2s ease;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 1.25rem; right: 1.25rem;
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all .15s;
+}
+
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+/* ── View modal ── */
+.view-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.view-av {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: var(--mono);
+  border: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+
+.view-name { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.view-role { font-size: 13px; color: var(--text2); }
+.view-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 1rem;
+}
+
+.detail-item .di-label {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 4px;
+}
+
+.detail-item .di-val {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.notes-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 1rem;
+}
+
+.notes-box .notes-label {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 5px;
+}
+
+.notes-box .notes-text { font-size: 13px; color: var(--text2); }
+
+.view-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.view-link {
+  padding: 6px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  text-decoration: none;
+  transition: all .15s;
+}
+
+.view-link:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+
+/* ── Edit form ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 500; color: var(--text2); }
+
+.field input, .field select, .field textarea {
+  height: 36px;
+  padding: 0 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent);
+}
+
+.field textarea {
+  height: 80px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+/* ── Confirm modal ── */
+.confirm-modal {
+  max-width: 420px;
+  text-align: center;
+}
+
+.confirm-icon { font-size: 36px; margin-bottom: .75rem; }
+.confirm-msg { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.6; }
+.confirm-name { color: var(--text); font-weight: 600; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow);
+  animation: toast-in .2s ease;
+  max-width: 320px;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.toast.success { border-color: var(--green-bg); }
+.toast.success .toast-dot { background: var(--green); }
+.toast.danger  { border-color: #5a1a1a; }
+.toast.danger  .toast-dot { background: var(--red); }
+
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text2);
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color .15s;
+}
+
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.hidden { display: none !important; }
+
+/* ── Table count ── */
+.table-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ── Last contact cell ── */
+.lc-cell { position: relative; cursor: default; }
+.lc-label { font-size: 12px; font-family: var(--mono); font-weight: 600; }
+.lc-type  { font-size: 10px; margin-top: 2px; opacity: .7; }
+.lc-never { color: var(--text3); }
+.lc-hot   { color: var(--green); }
+.lc-warm  { color: var(--amber); }
+.lc-cold  { color: var(--red); }
+
+.lc-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  max-width: 260px;
+  white-space: normal;
+  z-index: 50;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  line-height: 1.5;
+}
+.lc-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--border2);
+}
+.lc-cell:hover .lc-tooltip { display: block; }
+
+/* ── Follow-up reminder badge ── */
+.reminder-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  border-radius: 100px; white-space: nowrap;
+  font-family: var(--mono);
+}
+.reminder-due   { background: var(--red-bg);   color: var(--red); }
+.reminder-soon  { background: var(--amber-bg); color: var(--amber); }
+.reminder-ok    { background: var(--surface3); color: var(--text3); }
+
+/* ── Interaction timeline ── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item {
+  display: flex; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0; margin-top: 5px;
+}
+.tl-date { font-size: 11px; color: var(--text3); font-family: var(--mono); min-width: 80px; margin-top: 2px; }
+.tl-note { font-size: 13px; color: var(--text); flex: 1; line-height: 1.5; }
+.tl-type { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.tl-delete { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 14px; padding: 0 4px; flex-shrink: 0; }
+.tl-delete:hover { color: var(--red); }
+
+/* ── Log entry form ── */
+.log-form {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 1rem;
+}
+.log-form textarea {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text); font-family: var(--font);
+  font-size: 13px; padding: 8px 10px; resize: none; height: 60px; outline: none;
+}
+.log-form textarea:focus { border-color: var(--accent); }
+.log-form-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+.log-type-sel {
+  height: 30px; padding: 0 8px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text2); font-size: 12px;
+  font-family: var(--font); outline: none; cursor: pointer;
+}
+
+/* ── Follow-ups page ── */
+.followup-grid { display: flex; flex-direction: column; gap: 14px; }
+.fu-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color .2s, transform .1s;
+}
+.fu-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.fu-card.overdue  { border-color: #5a1a1a; }
+.fu-card.due-soon { border-color: #5a3a08; }
+
+.fu-status-strip {
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fu-strip-overdue  { background: var(--red-bg);   color: var(--red); }
+.fu-strip-soon     { background: var(--amber-bg);  color: var(--amber); }
+.fu-strip-ok       { background: var(--surface2);  color: var(--text3); }
+
+.fu-body { padding: 1.1rem 1.4rem; display: flex; align-items: flex-start; gap: 14px; }
+.fu-info { flex: 1; min-width: 0; }
+.fu-name { font-weight: 700; font-size: 17px; margin-bottom: 4px; color: var(--text); }
+.fu-sub  { font-size: 13px; color: var(--text3); margin-bottom: 6px; }
+.fu-date { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; font-family: var(--mono); }
+.fu-note {
+  font-size: 14px; color: var(--text2); margin-top: 6px;
+  font-style: italic; line-height: 1.5;
+  background: var(--surface2); border-radius: var(--radius);
+  padding: 8px 12px; border-left: 3px solid var(--border2);
+}
+.fu-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 1.25rem; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .full { grid-column: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand" title="Double-click to edit" ondblclick="openBrandSettings()">
+      <div class="brand-name" id="brand-name"><span class="brand-dot"></span><span id="brand-name-text">Your Name</span></div>
+      <div class="brand-sub" id="brand-sub"><span id="brand-sub-text">Network CRM</span> · <span id="brand-year"></span></div>
+    </div>
+
+    <div class="nav-section">Views</div>
+    <button class="nav-btn active" onclick="showPage('contacts')" id="nav-contacts">
+      <span class="nav-icon">◈</span> All Contacts
+      <span class="nav-count" id="nc-all">0</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('alerts')" id="nav-alerts">
+      <span class="nav-icon">⚡</span> Cold Alerts
+      <span class="nav-count alert" id="nc-alerts">0</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('followups')" id="nav-followups">
+      <span class="nav-icon">◷</span> Follow-ups
+      <span class="nav-count alert" id="nc-followups">0</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('groups')" id="nav-groups">
+      <span class="nav-icon">⊞</span> By Group
+    </button>
+    <button class="nav-btn" onclick="showPage('groupmgr')" id="nav-groupmgr">
+      <span class="nav-icon">✎</span> Manage Groups
+    </button>
+
+    <div class="nav-section">Groups</div>
+    <div id="sidebar-groups"></div>
+
+    <div class="sidebar-footer">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase">Data</div>
+      <button class="sidebar-data-btn" onclick="exportData()">
+        <span>↓</span> Export backup
+      </button>
+      <label class="sidebar-data-btn" style="cursor:pointer">
+        <span>↑</span> Import backup
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+      <div style="font-size:10px;color:var(--text3);margin-top:8px;font-family:var(--mono)" id="last-backup-label"></div>
+      <div id="sync-status" style="font-size:10px;font-family:var(--mono);margin-top:8px;color:var(--text3)"></div>
+      <button class="sidebar-data-btn" onclick="logoutCrm()" style="margin-top:8px"><span>⎋</span> Log out</button>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;font-family:var(--mono);border-top:1px solid var(--border);padding-top:6px">v3.0 cloud · <span id="crm-build-date"></span></div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Stats always visible -->
+    <div class="stats-grid" id="stats-grid"></div>
+    <div id="backup-banner-wrap"></div>
+    <div id="cap-banner-wrap"></div>
+    <div id="alert-banner-wrap"></div>
+
+    <!-- === PAGE: Contacts === -->
+    <div id="page-contacts">
+      <div class="page-header">
+        <div>
+          <div class="page-title">All Contacts</div>
+          <div class="page-sub" id="contacts-sub"></div>
+        </div>
+        <button class="btn btn-primary" onclick="openAdd()">
+          <span>＋</span> Add Contact
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="s-icon">⌕</span>
+          <input type="text" class="search-input" id="search-input"
+            placeholder="Search name, company, role, location, notes…"
+            oninput="renderContacts()">
+        </div>
+        <select class="filter-sel" id="group-sel" onchange="renderContacts()">
+          <option value="">All Groups</option>
+        </select>
+        <select class="filter-sel" id="health-sel" onchange="window._coldFilter=false;renderContacts()">
+          <option value="">All Health</option>
+          <option value="hot">Hot</option>
+          <option value="warm">Warm</option>
+          <option value="cold">Cold</option>
+          <option value="none">No Contact</option>
+        </select>
+        <select class="filter-sel" id="cat-sel" onchange="renderContacts()">
+          <option value="">All Types</option>
+          <option>Mentor</option>
+          <option>Mentee</option>
+          <option>Friend</option>
+          <option>Network</option>
+          <option>Partner</option>
+          <option>Client</option>
+          <option>Advocate</option>
+        </select>
+        <select class="filter-sel" id="action-sel" onchange="renderContacts()">
+          <option value="">All Actions</option>
+          <option title="Critical to an active deal — reach out every 21 days. Cap: 15.">Build Urgently</option>
+          <option title="Potential not fully developed — be more intentional.">Build</option>
+          <option title="Solid relationship — check in periodically.">Maintain</option>
+          <option title="No longer active — hidden from main view, data preserved.">Archive</option>
+        </select>
+        <button class="btn btn-sm" id="clear-filters-btn" onclick="clearFilters()" title="Clear all filters" style="display:none;color:var(--amber);border-color:var(--amber-bg)">✕ Clear</button>
+      </div>
+
+      <div id="group-context-banner" style="display:none"></div>
+
+      <div class="table-container">
+        <div class="table-scroll">
+          <table id="contacts-table">
+            <thead>
+              <tr>
+                <th onclick="sortBy('name')">Name <span class="sort-arrow" id="sa-name"></span></th>
+                <th onclick="sortBy('role')">Role / Company <span class="sort-arrow" id="sa-role"></span></th>
+                <th onclick="sortBy('location')">Location <span class="sort-arrow" id="sa-location"></span></th>
+                <th onclick="sortBy('category')">Type <span class="sort-arrow" id="sa-category"></span></th>
+                <th onclick="sortBy('level')">Strength <span class="sort-arrow" id="sa-level"></span></th>
+                <th onclick="sortBy('lastContact')">Last Contact <span class="sort-arrow" id="sa-lastContact"></span></th>
+                <th>Health</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contacts-tbody"></tbody>
+          </table>
+        </div>
+        <div id="no-contacts" class="no-data hidden">
+          <div class="nd-icon">◎</div>
+          <div class="nd-title">No contacts found</div>
+          <div>Try adjusting your search or filters</div>
+        </div>
+        <div class="table-footer" id="table-footer"></div>
+      </div>
+    </div>
+
+    <!-- === PAGE: Cold Alerts === -->
+    <div id="page-alerts" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">⚡ Cold Alerts</div>
+          <div class="page-sub">Priority contacts that need outreach now</div>
+        </div>
+      </div>
+      <div class="cold-grid" id="cold-grid"></div>
+      <div id="no-alerts" class="no-data hidden">
+        <div class="nd-icon">✓</div>
+        <div class="nd-title">No cold priority alerts!</div>
+        <div>Your network is well-tended. Keep it up.</div>
+      </div>
+    </div>
+
+    <!-- === PAGE: Follow-ups === -->
+    <div id="page-followups" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">◷ Follow-ups</div>
+          <div class="page-sub">Scheduled reminders across your network</div>
+        </div>
+      </div>
+      <div class="followup-grid" id="followup-grid"></div>
+      <div id="no-followups" class="no-data hidden">
+        <div class="nd-icon">◷</div>
+        <div class="nd-title">No follow-ups scheduled</div>
+        <div>Open any contact and set a reminder date</div>
+      </div>
+    </div>
+
+    <!-- === PAGE: Groups === -->
+    <div id="page-groups" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">By Group</div>
+          <div class="page-sub">Click a group to filter contacts</div>
+        </div>
+      </div>
+      <div class="group-grid" id="group-grid"></div>
+    </div>
+
+    <!-- === PAGE: Group Manager === -->
+    <div id="page-groupmgr" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Manage Groups</div>
+          <div class="page-sub">Rename or delete groups — changes apply to all contacts instantly</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddGroup()">＋ New Group</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Group Name</th>
+              <th style="text-align:center">Contacts</th>
+              <th style="text-align:center">Cold / No Contact</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="groupmgr-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal container -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// SUPABASE CLOUD SYNC  (added — data lives in your private
+// Supabase project, gated behind your login)
+// ══════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ttknlrogwoxohvfdkebe.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_OYeh2AQWgbipNp539J0fnQ_tCQz45Yc';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let _session = null;
+
+function setSyncStatus(state) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = {
+    saving: ['Saving…', 'var(--amber)'],
+    saved:  ['Synced ✓', 'var(--green)'],
+    error:  ['Offline — will retry', 'var(--red)'],
+    idle:   ['', 'var(--text3)'],
+  };
+  const [txt, col] = map[state] || map.idle;
+  el.textContent = txt;
+  el.style.color = col;
+}
+
+// Push the whole local state up to the cloud (debounced).
+let _pushTimer = null, _pushing = false, _pushQueued = false;
+function pushRemote() {
+  if (!_session) return;
+  clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(doPush, 700);
+}
+async function doPush() {
+  if (!_session) return;
+  if (_pushing) { _pushQueued = true; return; }
+  _pushing = true;
+  setSyncStatus('saving');
+  const doc = {
+    contacts:   JSON.parse(localStorage.getItem(KEY)        || '[]'),
+    groups:     JSON.parse(localStorage.getItem(GROUPS_KEY) || 'null'),
+    groupIcons: JSON.parse(localStorage.getItem(ICON_KEY)   || '{}'),
+    brand:      JSON.parse(localStorage.getItem(BRAND_KEY)  || 'null'),
+  };
+  try {
+    const { error } = await sb.from('crm_state')
+      .upsert({ owner: _session.user.id, data: doc }, { onConflict: 'owner' });
+    setSyncStatus(error ? 'error' : 'saved');
+    if (error) console.error('Cloud save failed:', error);
+    else if (error === null) { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch(e){} }
+  } catch (e) {
+    setSyncStatus('error'); console.error(e);
+  }
+  _pushing = false;
+  if (_pushQueued) { _pushQueued = false; doPush(); }
+}
+
+// Pull the cloud state into localStorage BEFORE the app reads it,
+// so all existing render/save logic keeps working unchanged.
+async function hydrateFromRemote() {
+  try {
+    const { data, error } = await sb.from('crm_state')
+      .select('data').eq('owner', _session.user.id).maybeSingle();
+    if (error) { console.error('Cloud load failed:', error); return false; }
+    if (data && data.data && Array.isArray(data.data.contacts)) {
+      const d = data.data;
+      localStorage.setItem(KEY, JSON.stringify(d.contacts || []));
+      if (d.groups)     localStorage.setItem(GROUPS_KEY, JSON.stringify(d.groups));
+      if (d.groupIcons) localStorage.setItem(ICON_KEY,   JSON.stringify(d.groupIcons));
+      if (d.brand)      localStorage.setItem(BRAND_KEY,  JSON.stringify(d.brand));
+    } else {
+      // No cloud data yet — clear local so the first Import is deterministic.
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(GROUPS_KEY);
+      localStorage.removeItem(ICON_KEY);
+    }
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+
+// ── Login gate ──
+async function startCrm() {
+  const { data: { session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((_e, s) => { _session = s; });
+  if (session) {
+    _session = session;
+    await hydrateFromRemote();
+    bootApp();
+    setSyncStatus('saved');
+  } else {
+    showLogin();
+  }
+}
+
+function showLogin(msg) {
+  let o = document.getElementById('login-overlay');
+  if (!o) {
+    o = document.createElement('div');
+    o.id = 'login-overlay';
+    o.style.cssText = 'position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px';
+    o.innerHTML = `
+      <div style="width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;box-shadow:var(--shadow)">
+        <div style="font-size:18px;font-weight:600;margin-bottom:4px"><span class="brand-dot"></span>Network CRM</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:1.5rem">Sign in to your private CRM</div>
+        <div class="field" style="margin-bottom:12px"><label>Email</label>
+          <input id="login-email" type="email" autocomplete="username"
+            style="height:38px;padding:0 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:14px;outline:none"></div>
+        <div class="field" style="margin-bottom:1rem"><label>Password</label>
+          <input id="login-pass" type="password" autocomplete="current-password"
+            style="height:38px;padding:0 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:14px;outline:none"></div>
+        <div id="login-err" style="color:var(--red);font-size:12px;min-height:16px;margin-bottom:10px"></div>
+        <button id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center">Log in</button>
+      </div>`;
+    document.body.appendChild(o);
+    o.querySelector('#login-btn').addEventListener('click', doLogin);
+    o.querySelector('#login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    o.querySelector('#login-email').addEventListener('keydown', e => { if (e.key === 'Enter') o.querySelector('#login-pass').focus(); });
+    setTimeout(() => o.querySelector('#login-email').focus(), 60);
+  }
+  o.style.display = 'flex';
+  if (msg) o.querySelector('#login-err').textContent = msg;
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  const btn   = document.getElementById('login-btn');
+  const err   = document.getElementById('login-err');
+  err.textContent = '';
+  if (!email || !pass) { err.textContent = 'Enter your email and password.'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  btn.disabled = false; btn.textContent = 'Log in';
+  if (error) { err.textContent = error.message || 'Login failed.'; return; }
+  _session = data.session;
+  await hydrateFromRemote();
+  document.getElementById('login-overlay').style.display = 'none';
+  bootApp();
+  setSyncStatus('saved');
+}
+
+async function logoutCrm() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const SEED = [];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+const KEY = 'crm_contacts_v1';
+let contacts = [];
+let curPage = 'contacts';
+let sortCol = 'name', sortDir = 1;
+
+function normaliseContact(c) {
+  // Guarantee every field exists — safe for old data missing newer fields
+  if (!c.interactionLog)          c.interactionLog = [];
+  if (c.reminder === undefined)   c.reminder = null;
+  if (!c.reminderNote)            c.reminderNote = '';
+  if (c.lastContact === undefined) c.lastContact = null;
+  return c;
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) {
+      contacts = JSON.parse(s).map(normaliseContact);
+    } else {
+      contacts = SEED.map((c, i) => normaliseContact({ ...c, id: i + 1 }));
+      save();
+    }
+  } catch(e) {
+    contacts = SEED.map((c, i) => normaliseContact({ ...c, id: i + 1 }));
+  }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(contacts)); } catch(e) {}
+  pushRemote();
+}
+
+function nextId() {
+  return contacts.length ? Math.max(...contacts.map(c => c.id || 0)) + 1 : 1;
+}
+
+// ── Health logic ──
+function getHealth(c) {
+  if (!c.lastContact) return 'none';
+  const days = Math.floor((Date.now() - new Date(c.lastContact)) / 86400000);
+  const urgent = c.action === 'Build Urgently';
+  const strong = c.level === 'Strong';
+  const hotDays  = urgent ? 21 : strong ? 45 : 60;
+  const coldDays = urgent ? 45 : strong ? 90 : 120;
+  return days <= hotDays ? 'hot' : days <= coldDays ? 'warm' : 'cold';
+}
+
+function healthLabel(c) {
+  if (!c.lastContact) return 'Never';
+  const days = Math.floor((Date.now() - new Date(c.lastContact)) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  return `${days}d ago`;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function healthEl(c) {
+  const h = getHealth(c);
+  const lbl = healthLabel(c);
+  const labels = { hot: 'HOT', warm: 'WARM', cold: 'COLD', none: 'NONE' };
+  return `<span class="health health-${h}"><span class="health-dot"></span>${labels[h]}</span>`;
+}
+
+function lastContactCell(c) {
+  const h = c.lastContact ? getHealth(c) : 'never';
+  const cls = h === 'never' ? 'lc-never' : `lc-${h}`;
+  const label = healthLabel(c);
+  const lastEntry = c.interactionLog && c.interactionLog.length
+    ? c.interactionLog[c.interactionLog.length - 1] : null;
+  const typeLabel = lastEntry ? lastEntry.type : '';
+  const tooltipNote = lastEntry && lastEntry.note && lastEntry.note !== 'Contact logged'
+    ? lastEntry.note : null;
+  const tooltipDate = c.lastContact ? fmtDate(c.lastContact) : null;
+
+  const tooltipHtml = `<div class="lc-tooltip">
+    ${tooltipDate ? `<div style="color:var(--text3);font-size:11px;margin-bottom:3px">${tooltipDate}</div>` : ''}
+    ${typeLabel ? `<div style="font-weight:600;margin-bottom:2px">${typeLabel}</div>` : ''}
+    ${tooltipNote ? `<div style="color:var(--text2)">${tooltipNote}</div>` : (c.lastContact ? '<div style="color:var(--text3)">No note recorded</div>' : '<div style="color:var(--text3)">Never contacted — click ✓ to log</div>')}
+  </div>`;
+
+  return `<div class="lc-cell">
+    <div class="lc-label ${cls}">${label}</div>
+    ${typeLabel ? `<div class="lc-type ${cls}">${typeLabel}</div>` : ''}
+    ${tooltipHtml}
+  </div>`;
+}
+
+function openQuickLog(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const today = new Date().toISOString().slice(0, 10);
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" style="font-size:15px;margin-bottom:1rem">
+      Log contact — <span style="color:var(--accent)">${c.name}</span>
+    </div>
+    <div class="form-grid" style="gap:10px;margin-bottom:1rem">
+      <div class="field">
+        <label>Date *</label>
+        <input type="date" id="ql-date" value="${today}" max="${today}">
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <select id="ql-type">
+          <option>Call</option><option>Email</option><option>LinkedIn</option>
+          <option>In-person</option><option>Text</option><option>Meeting</option><option selected>Other</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Note <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+        <textarea id="ql-note" placeholder="e.g. Called, discussed BGCA pitch deck…" style="height:70px"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuickLog(${c.id})">Save log</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('ql-note')?.focus(), 50);
+}
+
+function saveQuickLog(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const dateVal  = document.getElementById('ql-date').value;
+  const type     = document.getElementById('ql-type').value;
+  const note     = document.getElementById('ql-note').value.trim() || 'Contact logged';
+  if (!dateVal) { toast('Pick a date.', 'danger'); return; }
+
+  const prev = c.lastContact;
+  const prevLog = JSON.parse(JSON.stringify(c.interactionLog || []));
+
+  // Set lastContact to end-of-selected-day so "today" registers correctly
+  c.lastContact = new Date(dateVal + 'T23:59:59').toISOString();
+  if (!c.interactionLog) c.interactionLog = [];
+  c.interactionLog.push({ date: c.lastContact, note, type });
+
+  save();
+  closeModal();
+  refreshAll();
+  toastUndo(`Logged ${type} with ${c.name.split(' ')[0]} ✓`, () => {
+    c.lastContact = prev;
+    c.interactionLog = prevLog;
+    save(); refreshAll();
+    toast('Undone.', 'danger');
+  });
+}
+
+function initials(name) {
+  if (!name) return '?';
+  const p = name.trim().split(' ');
+  return p.length >= 2 ? (p[0][0] + p[p.length - 1][0]).toUpperCase() : name[0].toUpperCase();
+}
+
+function levelBadge(l) {
+  const m = { Strong: 'badge-strong', Advocate: 'badge-advocate2', Friendly: 'badge-friendly', New: 'badge-new' };
+  return `<span class="badge ${m[l] || 'badge-new'}">${l || '—'}</span>`;
+}
+
+function catBadge(c) {
+  return `<span class="badge badge-${(c||'network').toLowerCase()}">${c||'—'}</span>`;
+}
+
+// ── Cold priority contacts ──
+function coldPriority() {
+  return contacts.filter(c => {
+    if (!c.name || c.action === 'Archive') return false;
+    const h = getHealth(c);
+    return (h === 'cold' || h === 'none') &&
+      (c.action === 'Build Urgently' || c.level === 'Strong' || c.category === 'Mentor' || c.category === 'Client' || c.category === 'Partner');
+  });
+}
+
+// ── Filtered + sorted list ──
+function getFiltered() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const g = document.getElementById('group-sel')?.value || '';
+  const h = document.getElementById('health-sel')?.value || '';
+  const cat = document.getElementById('cat-sel')?.value || '';
+  const act = document.getElementById('action-sel')?.value || '';
+
+  let list = contacts.filter(c => c.name);
+
+  // Hide archived contacts unless explicitly filtering for them
+  if (act !== 'Archive') list = list.filter(c => c.action !== 'Archive');
+
+  if (q) list = list.filter(c =>
+    (c.name + c.company + c.role + c.location + c.notes + c.email).toLowerCase().includes(q)
+  );
+  if (g)   list = list.filter(c => c.group === g);
+  if (h) {
+    if (h === 'cold' && window._coldFilter) {
+      list = list.filter(c => getHealth(c) === 'cold' || getHealth(c) === 'none');
+    } else {
+      list = list.filter(c => getHealth(c) === h);
+    }
+  }
+  if (cat) list = list.filter(c => c.category === cat);
+  if (act) list = list.filter(c => c.action === act);
+
+  list.sort((a, b) => {
+    if (sortCol === 'lastContact') {
+      return ((b.lastContact ? new Date(b.lastContact).getTime() : 0) -
+              (a.lastContact ? new Date(a.lastContact).getTime() : 0)) * sortDir;
+    }
+    return (a[sortCol] || '').localeCompare(b[sortCol] || '') * sortDir;
+  });
+  return list;
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════
+const URGENT_CAP = 15;
+
+function renderStats() {
+  const all     = contacts.filter(c => c.name);
+  const active  = all.filter(c => c.action !== 'Archive');
+  const archived= all.filter(c => c.action === 'Archive').length;
+  const hot     = active.filter(c => getHealth(c) === 'hot').length;
+  const warm    = active.filter(c => getHealth(c) === 'warm').length;
+  const cold    = active.filter(c => getHealth(c) === 'cold' || getHealth(c) === 'none').length;
+  const urgent  = active.filter(c => c.action === 'Build Urgently').length;
+
+  const urgentOver = urgent > URGENT_CAP;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card" onclick="filterByHealth('')" title="Show all active contacts">
+      <div class="stat-label">Total</div>
+      <div class="stat-val c-blue">${active.length}</div>
+      ${archived ? `<div style="font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--mono)">${archived} archived</div>` : ''}
+    </div>
+    <div class="stat-card" onclick="filterByHealth('hot')" title="Show hot contacts">
+      <div class="stat-label">Hot ↗</div><div class="stat-val c-green">${hot}</div>
+    </div>
+    <div class="stat-card" onclick="filterByHealth('warm')" title="Show warm contacts">
+      <div class="stat-label">Warm ↗</div><div class="stat-val c-amber">${warm}</div>
+    </div>
+    <div class="stat-card" onclick="filterByHealth('cold')" title="Show cold contacts">
+      <div class="stat-label">Cold / No Contact ↗</div><div class="stat-val c-red">${cold}</div>
+    </div>
+    <div class="stat-card" onclick="filterByAction('Build Urgently')" title="Show Build Urgently — cap is ${URGENT_CAP}"
+      style="${urgentOver ? 'border-color:#4a1a7a;background:var(--surface2)' : ''}">
+      <div class="stat-label" style="${urgentOver ? 'color:var(--purple)' : ''}">
+        Build Urgently ↗${urgentOver ? ' ⚠' : ''}
+      </div>
+      <div class="stat-val" style="color:${urgentOver ? 'var(--purple)' : 'var(--text2)'}">${urgent}</div>
+      <div style="font-size:10px;color:${urgentOver ? 'var(--purple)' : 'var(--text3)'};margin-top:3px;font-family:var(--mono)">cap: ${URGENT_CAP}</div>
+    </div>
+  `;
+
+  renderCapBanner(urgent, urgentOver);
+}
+
+function renderCapBanner(urgent, urgentOver) {
+  const el = document.getElementById('cap-banner-wrap');
+  if (!el) return;
+  if (urgentOver) {
+    el.innerHTML = `
+      <div class="cap-banner">
+        <span class="cb-icon">⚠</span>
+        <span class="cb-text">
+          <strong>Build Urgently cap exceeded (${urgent}/${URGENT_CAP})</strong>
+          Too many urgent contacts means none get real attention. Archive completed opportunities or downgrade to Build.
+        </span>
+        <button class="cap-btn" onclick="filterByAction('Build Urgently');dismissCapBanner()">Review list</button>
+        <button class="cap-dismiss" onclick="dismissCapBanner()">✕</button>
+      </div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function dismissCapBanner() {
+  const el = document.getElementById('cap-banner-wrap');
+  if (el) el.innerHTML = '';
+}
+
+function renderAlertBanner() {
+  const alerts = coldPriority();
+  const el = document.getElementById('alert-banner-wrap');
+  if (!alerts.length) { el.innerHTML = ''; return; }
+  const names = alerts.slice(0, 3).map(c => `<strong>${c.name.split(' ')[0]}</strong>`).join(', ');
+  const more = alerts.length > 3 ? ` +${alerts.length - 3} more` : '';
+  el.innerHTML = `
+    <div class="alert-banner">
+      <span class="ab-icon">⚡</span>
+      <span class="ab-text"><strong>${alerts.length} priority contact${alerts.length > 1 ? 's' : ''} going cold</strong>
+        ${names}${more} need outreach.
+        <button class="alert-link" onclick="showPage('alerts')">View all →</button>
+      </span>
+    </div>`;
+}
+
+function renderNavCounts() {
+  document.getElementById('nc-all').textContent = contacts.filter(c => c.name && c.action !== 'Archive').length;
+  document.getElementById('nc-alerts').textContent = coldPriority().length;
+  const dueFU = getDueFollowups().length;
+  const fuEl = document.getElementById('nc-followups');
+  if (fuEl) { fuEl.textContent = dueFU; fuEl.style.display = dueFU ? '' : 'none'; }
+}
+
+function populateGroupFilter() {
+  const sel = document.getElementById('group-sel');
+  if (!sel) return;
+  // Use GROUPS_LIST as source of truth, not contacts
+  const groups = [...GROUPS_LIST].sort();
+  sel.innerHTML = '<option value="">All Groups</option>' +
+    groups.map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+function renderContacts() {
+  const filtered = getFiltered();
+  const tbody = document.getElementById('contacts-tbody');
+  const noEl  = document.getElementById('no-contacts');
+  const foot  = document.getElementById('table-footer');
+
+  // Show/hide clear filters button
+  const clearBtn = document.getElementById('clear-filters-btn');
+  if (clearBtn) clearBtn.style.display = hasActiveFilters() ? '' : 'none';
+
+  // Show active group banner
+  const activeGroup = document.getElementById('group-sel')?.value || '';
+  const groupBanner = document.getElementById('group-context-banner');
+  if (groupBanner) {
+    if (activeGroup) {
+      groupBanner.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;
+          background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius);
+          margin-bottom:12px;font-size:13px">
+          <span style="font-size:16px">${getGroupIcon(activeGroup)}</span>
+          <span style="color:var(--accent);font-weight:600">${activeGroup}</span>
+          <span style="color:var(--text3)">— viewing ${filtered.length} contact${filtered.length !== 1 ? 's' : ''}</span>
+          <button onclick="clearFilters()" style="margin-left:auto;background:none;border:none;
+            color:var(--text3);cursor:pointer;font-size:12px;padding:2px 6px">✕ Clear</button>
+        </div>`;
+      groupBanner.style.display = '';
+    } else {
+      groupBanner.style.display = 'none';
+    }
+  }
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    noEl.classList.remove('hidden');
+    foot.textContent = '0 contacts';
+    return;
+  }
+
+  noEl.classList.add('hidden');
+
+  // Show active count in footer (exclude archived from total unless filtering for them)
+  const act = document.getElementById('action-sel')?.value || '';
+  const totalBase = act === 'Archive'
+    ? contacts.filter(c => c.name && c.action === 'Archive').length
+    : contacts.filter(c => c.name && c.action !== 'Archive').length;
+  foot.textContent = `Showing ${filtered.length} of ${totalBase} contact${totalBase !== 1 ? 's' : ''}`;
+
+  tbody.innerHTML = filtered.map(c => {
+    const isArchived = c.action === 'Archive';
+    return `
+    <tr style="${isArchived ? 'opacity:0.55' : ''}">
+      <td>
+        <div class="name-cell">
+          <div class="avatar" style="${isArchived ? 'background:var(--surface3);color:var(--text3)' : ''}">${initials(c.name)}</div>
+          <div>
+            <div class="name-text" style="${isArchived ? 'text-decoration:line-through;color:var(--text3)' : ''}">
+              ${c.linkedin
+                ? `<a href="${c.linkedin}" target="_blank" title="Open LinkedIn profile"
+                     style="color:inherit;text-decoration:none;border-bottom:1px dashed var(--border2)"
+                     onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='inherit'">${c.name}</a>`
+                : c.name
+              }
+            </div>
+            <div class="name-sub">${c.group || ''}${isArchived ? ' · <em>archived</em>' : ''}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div style="color:${isArchived ? 'var(--text3)' : 'var(--text)'}">${c.role || '—'}</div>
+        <div class="name-sub">${c.company || ''}</div>
+      </td>
+      <td style="color:var(--text2);font-size:12px">${c.location || '—'}</td>
+      <td>${catBadge(c.category)}</td>
+      <td>${levelBadge(c.level)}</td>
+      <td>${lastContactCell(c)}</td>
+      <td>${healthEl(c)}</td>
+      <td>
+        <div class="action-cell">
+          <button class="icon-btn" title="View history &amp; log" onclick="openView(${c.id})" style="font-size:13px">☰</button>
+          <button class="icon-btn edit" title="Edit" onclick="openEdit(${c.id})">✎</button>
+          <button class="icon-btn log"  title="Log contact" onclick="openQuickLog(${c.id})">✓</button>
+          ${isArchived
+            ? `<button class="icon-btn" title="Unarchive" onclick="toggleArchive(${c.id})" style="font-size:11px;color:var(--text3)">↺</button>`
+            : `<button class="icon-btn" title="Archive contact" onclick="toggleArchive(${c.id})" style="font-size:11px;color:var(--text3)">⬚</button>`
+          }
+          <button class="icon-btn del"  title="Delete" onclick="confirmDelete(${c.id})">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderColdAlerts() {
+  // Sort: Build Urgently first, then by days since contact (longest first)
+  const alerts = coldPriority().sort((a, b) => {
+    const aUrgent = a.action === 'Build Urgently' ? 0 : 1;
+    const bUrgent = b.action === 'Build Urgently' ? 0 : 1;
+    if (aUrgent !== bUrgent) return aUrgent - bUrgent;
+    // Within same urgency tier, longest since contact first
+    const aTime = a.lastContact ? new Date(a.lastContact).getTime() : 0;
+    const bTime = b.lastContact ? new Date(b.lastContact).getTime() : 0;
+    return aTime - bTime; // smallest timestamp = oldest contact = first
+  });
+
+  const grid = document.getElementById('cold-grid');
+  const noEl = document.getElementById('no-alerts');
+  if (!alerts.length) {
+    grid.innerHTML = '';
+    noEl.classList.remove('hidden');
+    return;
+  }
+  noEl.classList.add('hidden');
+  grid.innerHTML = alerts.map(c => `
+    <div class="cold-card">
+      <div class="cold-card-head">
+        <div class="avatar">${initials(c.name)}</div>
+        <div>
+          <div class="cold-name">${c.name}</div>
+          <div class="cold-role">${c.role || ''} · ${c.company || ''}</div>
+        </div>
+      </div>
+      <div class="cold-meta">
+        Last contact: <strong>${healthLabel(c)}</strong><br>
+        Action: <span style="color:var(--text)">${c.action || '—'}</span> · ${c.group || '—'} · ${c.location || '—'}
+      </div>
+      <div class="cold-actions">
+        <button onclick="openView(${c.id})" style="flex:0;padding:0 10px" title="View profile">☰</button>
+        ${c.linkedin ? `<a href="${c.linkedin}" target="_blank">LinkedIn ↗</a>` : ''}
+        <button onclick="openQuickLog(${c.id})">Log contact ✓</button>
+        <button onclick="openEdit(${c.id})" style="flex:0;padding:0 10px" title="Edit">✎</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderGroups() {
+  const groups = [...GROUPS_LIST].sort();
+  document.getElementById('group-grid').innerHTML = groups.map(g => {
+    const gc    = contacts.filter(c => c.name && c.group === g && c.action !== 'Archive');
+    const hot   = gc.filter(c => getHealth(c) === 'hot').length;
+    const warm  = gc.filter(c => getHealth(c) === 'warm').length;
+    const cold  = gc.filter(c => getHealth(c) === 'cold' || getHealth(c) === 'none').length;
+    const total = gc.length;
+
+    // Visual urgency: red border if more than half are cold, amber if any cold
+    const borderStyle = cold > 0 && cold >= Math.ceil(total / 2)
+      ? 'border-color:#5a1a1a'
+      : cold > 0
+        ? 'border-color:#5a3a08'
+        : '';
+
+    const coldWarning = cold > 0
+      ? `<div style="font-size:11px;color:${cold >= Math.ceil(total/2) ? 'var(--red)' : 'var(--amber)'};margin-top:6px;font-weight:500">
+           ⚠ ${cold} need${cold === 1 ? 's' : ''} outreach
+         </div>`
+      : `<div style="font-size:11px;color:var(--green);margin-top:6px;font-weight:500">✓ All active</div>`;
+
+    return `
+      <div class="group-card" onclick="filterGroup('${g.replace(/'/g,"\\'")}') " style="${borderStyle}">
+        <h3>${getGroupIcon(g)} ${g}</h3>
+        <div class="group-count">${total} contact${total !== 1 ? 's' : ''}</div>
+        <div class="health-pills">
+          <span class="hp hp-hot">${hot} hot</span>
+          <span class="hp hp-warm">${warm} warm</span>
+          <span class="hp hp-cold">${cold} cold</span>
+        </div>
+        ${coldWarning}
+      </div>`;
+  }).join('');
+}
+
+function refreshAll() {
+  renderStats();
+  renderAlertBanner();
+  renderNavCounts();
+  renderContacts();
+  if (curPage === 'alerts')    renderColdAlerts();
+  if (curPage === 'groups')    renderGroups();
+  if (curPage === 'groupmgr') renderGroupMgr();
+  if (curPage === 'followups') renderFollowups();
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function showPage(p) {
+  curPage = p;
+  ['contacts', 'alerts', 'followups', 'groups', 'groupmgr'].forEach(pg => {
+    document.getElementById(`page-${pg}`)?.classList.toggle('hidden', pg !== p);
+    document.getElementById(`nav-${pg}`)?.classList.toggle('active', pg === p);
+  });
+  if (p === 'alerts')    renderColdAlerts();
+  if (p === 'groups')    renderGroups();
+  if (p === 'groupmgr') renderGroupMgr();
+  if (p === 'followups') renderFollowups();
+}
+
+function filterGroup(g) {
+  // Clear all other filters so the group shows fully
+  document.getElementById('group-sel').value = g;
+  document.getElementById('health-sel').value = '';
+  document.getElementById('cat-sel').value = '';
+  document.getElementById('action-sel').value = '';
+  document.getElementById('search-input').value = '';
+  window._coldFilter = false;
+  showPage('contacts');
+  renderSidebarGroups(); // highlight active group in sidebar
+  renderContacts();
+}
+
+function filterByHealth(h) {
+  // 'cold' card covers both cold + none — set selector to 'cold' and also catch 'none'
+  document.getElementById('health-sel').value = h === 'cold' ? 'cold' : h;
+  document.getElementById('group-sel').value = '';
+  document.getElementById('cat-sel').value = '';
+  document.getElementById('action-sel').value = '';
+  document.getElementById('search-input').value = '';
+  // For cold, we need a special combined filter — temporarily override getFiltered via flag
+  window._coldFilter = (h === 'cold');
+  showPage('contacts');
+  renderContacts();
+}
+
+function filterByAction(a) {
+  document.getElementById('action-sel').value = a;
+  document.getElementById('health-sel').value = '';
+  document.getElementById('group-sel').value = '';
+  document.getElementById('cat-sel').value = '';
+  document.getElementById('search-input').value = '';
+  window._coldFilter = false;
+  showPage('contacts');
+  renderContacts();
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('group-sel').value = '';
+  document.getElementById('health-sel').value = '';
+  document.getElementById('cat-sel').value = '';
+  document.getElementById('action-sel').value = '';
+  window._coldFilter = false;
+  renderSidebarGroups();
+  renderContacts();
+}
+
+function hasActiveFilters() {
+  return !!(
+    document.getElementById('search-input')?.value ||
+    document.getElementById('group-sel')?.value ||
+    document.getElementById('health-sel')?.value ||
+    document.getElementById('cat-sel')?.value ||
+    document.getElementById('action-sel')?.value
+  );
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  ['name','role','location','category','level','lastContact'].forEach(c => {
+    const el = document.getElementById(`sa-${c}`);
+    if (el) el.textContent = '';
+  });
+  const el = document.getElementById(`sa-${col}`);
+  if (el) el.textContent = sortDir === 1 ? ' ↑' : ' ↓';
+  renderContacts();
+}
+
+// ══════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════
+function openModal(html) {
+  document.getElementById('modal-inner').innerHTML = html;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function overlayClick(e) {
+  if (e.target.id === 'modal-overlay') closeModal();
+}
+
+// ── View (with interaction log + reminder) ──
+function openView(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const h = getHealth(c);
+  const log = (c.interactionLog || []).slice().reverse();
+  const reminder = c.reminder || null;
+  const reminderStatus = getReminderStatus(reminder);
+
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="view-head">
+      <div class="view-av">${initials(c.name)}</div>
+      <div>
+        <div class="view-name">${c.name}</div>
+        <div class="view-role">${c.role || ''}${c.company ? ' · ' + c.company : ''}</div>
+        <div class="view-badges">
+          ${catBadge(c.category)} ${levelBadge(c.level)}
+          <span class="health health-${h}"><span class="health-dot"></span>${h.toUpperCase()}</span>
+          ${reminder ? `<span class="reminder-badge reminder-${reminderStatus.cls}">◷ ${reminderStatus.label}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">Location</div><div class="di-val">${c.location || '—'}</div></div>
+      <div class="detail-item"><div class="di-label">Group</div><div class="di-val">${c.group || '—'}</div></div>
+      <div class="detail-item"><div class="di-label">Action</div><div class="di-val">${c.action || '—'}</div></div>
+      <div class="detail-item"><div class="di-label">Last Contact</div><div class="di-val">${healthLabel(c)}</div></div>
+      ${c.phone ? `<div class="detail-item"><div class="di-label">Phone</div><div class="di-val">${c.phone}</div></div>` : ''}
+      ${c.email ? `<div class="detail-item"><div class="di-label">Email</div><div class="di-val"><a href="mailto:${c.email}" style="color:var(--accent)">${c.email}</a></div></div>` : ''}
+    </div>
+
+    ${c.notes ? `<div class="notes-box"><div class="notes-label">Notes</div><div class="notes-text">${c.notes}</div></div>` : ''}
+
+    <div class="view-links">
+      ${c.linkedin ? `<a class="view-link" href="${c.linkedin}" target="_blank">LinkedIn ↗</a>` : ''}
+      ${c.email ? `<a class="view-link" href="mailto:${c.email}">Email</a>` : ''}
+    </div>
+
+    <!-- Follow-up reminder -->
+    <div style="margin-bottom:1rem">
+      <div class="di-label" style="margin-bottom:6px">◷ Follow-up Reminder</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" id="reminder-date" value="${reminder || ''}"
+          style="height:32px;padding:0 10px;background:var(--surface2);border:1px solid var(--border);
+          border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:13px;outline:none">
+        <input type="text" id="reminder-note" placeholder="What to discuss…" value="${c.reminderNote || ''}"
+          style="flex:1;min-width:140px;height:32px;padding:0 10px;background:var(--surface2);
+          border:1px solid var(--border);border-radius:var(--radius);color:var(--text);
+          font-family:var(--font);font-size:13px;outline:none">
+        <button class="btn btn-sm" onclick="saveReminder(${c.id})">Set</button>
+        ${reminder ? `<button class="btn btn-sm" onclick="clearReminder(${c.id})" style="color:var(--red)">Clear</button>` : ''}
+      </div>
+    </div>
+
+    <!-- Log new interaction -->
+    <div class="log-form">
+      <div class="di-label" style="margin-bottom:6px">☰ Log interaction</div>
+      <textarea id="log-note-input" placeholder="What happened? e.g. Called, discussed BGCA pitch deck…"></textarea>
+      <div class="log-form-row">
+        <select class="log-type-sel" id="log-type-sel">
+          <option>Call</option><option>Email</option><option>LinkedIn</option>
+          <option>In-person</option><option>Text</option><option>Meeting</option><option>Other</option>
+        </select>
+        <button class="btn btn-sm btn-primary" onclick="addLogEntry(${c.id})">Save entry</button>
+      </div>
+    </div>
+
+    <!-- Interaction history -->
+    <div style="margin-bottom:1rem">
+      <div class="di-label" style="margin-bottom:8px">History (${log.length} entries)</div>
+      ${log.length === 0
+        ? `<div style="font-size:13px;color:var(--text3);padding:8px 0">No interactions logged yet.</div>`
+        : `<div class="timeline">${log.map((entry, i) => `
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="tl-date">${fmtDate(entry.date)}</span>
+                <span class="badge badge-network" style="font-size:10px">${entry.type || 'Other'}</span>
+              </div>
+              <div class="tl-note">${entry.note}</div>
+            </div>
+            <button class="tl-delete" title="Delete entry" onclick="deleteLogEntry(${c.id}, ${(c.interactionLog||[]).length - 1 - i})">✕</button>
+          </div>`).join('')}
+        </div>`
+      }
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-danger" onclick="confirmDelete(${c.id})">Delete</button>
+      <button class="btn" onclick="toggleArchive(${c.id});openView(${c.id})">${c.action === 'Archive' ? '↺ Unarchive' : '⬚ Archive'}</button>
+      <button class="btn" onclick="openEdit(${c.id})">Edit</button>
+      <button class="btn btn-primary" onclick="logContact(${c.id})">Log contact ✓</button>
+    </div>
+  `);
+}
+
+// ── Edit / Add form ──
+const GROUPS_KEY = 'crm_groups_v1';
+
+let GROUPS_LIST = ['Close Friends','Colleagues','Mentors','Alumni','Network','Industry'];
+
+function loadGroupsList() {
+  try {
+    const stored = localStorage.getItem(GROUPS_KEY);
+    if (stored) {
+      GROUPS_LIST = JSON.parse(stored);
+    } else {
+      // First load — also absorb any groups already on contacts
+      const fromContacts = [...new Set(contacts.map(c => c.group).filter(Boolean))];
+      GROUPS_LIST = [...new Set([...GROUPS_LIST, ...fromContacts])].sort();
+      saveGroupsList();
+    }
+  } catch(e) {}
+}
+
+function saveGroupsList() {
+  localStorage.setItem(GROUPS_KEY, JSON.stringify(GROUPS_LIST));
+  pushRemote();
+}
+
+function getGroupsList() {
+  return GROUPS_LIST;
+}
+
+const CATS_LIST    = ['Mentor','Mentee','Friend','Network','Partner','Client','Advocate'];
+const LEVELS_LIST  = ['Strong','Advocate','Friendly','New'];
+const ACTIONS_LIST = ['Maintain','Build','Build Urgently','Archive'];
+
+function sel(id, opts, val) {
+  return `<select id="${id}">${opts.map(o => `<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`;
+}
+
+function openEdit(id) {
+  const isNew = !id;
+  const c = isNew
+    ? { id: 0, name:'', role:'', company:'', phone:'', email:'', linkedin:'', location:'', group:'Network', category:'Network', level:'New', action:'Build', notes:'' }
+    : contacts.find(x => x.id === id);
+  if (!c) return;
+
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">${isNew ? '＋ Add Contact' : '✎ Edit Contact'}</div>
+    <div class="form-grid">
+      <div class="field full"><label>Name *</label><input id="f-name" value="${c.name||''}"></div>
+      <div class="field"><label>Role</label><input id="f-role" value="${c.role||''}"></div>
+      <div class="field"><label>Company</label><input id="f-company" value="${c.company||''}"></div>
+      <div class="field"><label>Phone</label><input id="f-phone" value="${c.phone||''}"></div>
+      <div class="field"><label>Email</label><input id="f-email" value="${c.email||''}"></div>
+      <div class="field full"><label>LinkedIn URL</label><input id="f-linkedin" value="${c.linkedin||''}"></div>
+      <div class="field"><label>Location</label><input id="f-location" value="${c.location||''}"></div>
+      <div class="field"><label>Group</label>${sel('f-group', getGroupsList(), c.group)}</div>
+      <div class="field"><label>Category</label>${sel('f-cat', CATS_LIST, c.category)}</div>
+      <div class="field"><label>Strength</label>${sel('f-level', LEVELS_LIST, c.level)}</div>
+      <div class="field full">
+        <label>Action</label>
+        ${sel('f-action', ACTIONS_LIST, c.action)}
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
+          <div style="font-size:11px;color:var(--text3);line-height:1.5">
+            <span style="color:var(--green);font-weight:600">Maintain</span> — Relationship is solid. Check in periodically, don't let it go cold.<br>
+            <span style="color:var(--accent);font-weight:600">Build</span> — Potential you haven't fully developed. Be more intentional and consistent.<br>
+            <span style="color:var(--red);font-weight:600">Build Urgently</span> — Critical to an active deal or opportunity right now. Reach out every 21 days. Cap: 15.<br>
+            <span style="color:var(--text3);font-weight:600">Archive</span> — No longer active. Hidden from main view but data is preserved.
+          </div>
+        </div>
+      </div>
+      <div class="field full"><label>Notes</label><textarea id="f-notes">${c.notes||''}</textarea></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact(${c.id})">${isNew ? 'Add Contact' : 'Save Changes'}</button>
+    </div>
+  `);
+}
+
+function openAdd() { openEdit(0); }
+
+// ══════════════════════════════════════════════════════
+// GROUP MANAGER
+// ══════════════════════════════════════════════════════
+function renderGroupMgr() {
+  const groups = getGroupsList();
+  const tbody = document.getElementById('groupmgr-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = groups.map(g => {
+    const gc   = contacts.filter(c => c.name && c.group === g && c.action !== 'Archive');
+    const cold = gc.filter(c => getHealth(c) === 'cold' || getHealth(c) === 'none').length;
+    const icon = getGroupIcon(g);
+    return `<tr>
+      <td style="font-weight:500">
+        <span style="font-size:16px;margin-right:8px">${icon}</span>${g}
+      </td>
+      <td style="text-align:center">
+        <button onclick="filterGroup('${g.replace(/'/g,"\\'")}') " title="View contacts in this group"
+          style="background:none;border:none;cursor:pointer;font-family:var(--mono);font-size:13px;
+          color:var(--accent);font-weight:600;text-decoration:underline">
+          ${gc.length}
+        </button>
+      </td>
+      <td style="text-align:center">
+        ${cold > 0 ? `<span style="color:var(--red);font-family:var(--mono);font-weight:600">${cold}</span>` : `<span style="color:var(--text3)">0</span>`}
+      </td>
+      <td>
+        <div class="action-cell" style="justify-content:flex-end">
+          <button class="icon-btn edit" title="Edit group" onclick="openRenameGroup('${g.replace(/'/g,"\\'")}')">✎</button>
+          <button class="icon-btn del"  title="Delete group" onclick="openDeleteGroup('${g.replace(/'/g,"\\'")}')">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// GROUP ICONS
+// ══════════════════════════════════════════════════════
+const ICON_KEY = 'crm_group_icons_v1';
+const DEFAULT_ICONS = {
+  'Close Friends': '♡', 'Colleagues': '◈', 'Mentors': '◎',
+  'Alumni': '◉', 'Network': '⊙', 'Industry': '★'
+};
+
+const ICON_PALETTE = [
+  '★','◎','◈','♡','⊙','◉','⊞','⚡','◷','✎','☰','⬚',
+  '🤝','👥','💼','🎯','🚀','💡','🏆','🌐','📊','💰','🏫','🎓',
+  '🌟','❤️','🔥','⚡','🏠','📱','💻','🎤','🎵','🌍','🤖','✨',
+  '🦁','🐉','🦅','🌊','⛰️','🌴','🏙️','🗽','🧠','💎','🔑','🛡️',
+  '📝','📌','🗂️','📋','🔔','⚙️','🎪','🎭','🎨','🎬','📸','🔭'
+];
+
+let groupIcons = {};
+
+function loadGroupIcons() {
+  try {
+    groupIcons = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
+  } catch(e) { groupIcons = {}; }
+}
+
+function saveGroupIcons() {
+  localStorage.setItem(ICON_KEY, JSON.stringify(groupIcons));
+  pushRemote();
+}
+
+function getGroupIcon(name) {
+  return groupIcons[name] || DEFAULT_ICONS[name] || '◉';
+}
+
+function renderSidebarGroups() {
+  const el = document.getElementById('sidebar-groups');
+  if (!el) return;
+  const groups = getGroupsList();
+  const activeGroup = document.getElementById('group-sel')?.value || '';
+  el.innerHTML = groups.map(g => `
+    <button class="nav-btn${activeGroup === g ? ' active' : ''}" onclick="filterGroup('${g.replace(/'/g,"\\'")}')">
+      <span class="nav-icon">${getGroupIcon(g)}</span> ${g}
+    </button>`).join('');
+}
+
+function iconPickerHTML(selectedIcon, inputId) {
+  return `
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:6px">Icon</label>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="icon-preview" id="${inputId}-preview">${selectedIcon}</div>
+        <span style="font-size:12px;color:var(--text3)">Click any icon below to select</span>
+      </div>
+      <div class="icon-picker" id="${inputId}-picker">
+        ${ICON_PALETTE.map(ic => `
+          <div class="icon-opt${ic === selectedIcon ? ' selected' : ''}"
+            onclick="selectIcon('${inputId}','${ic}')">${ic}</div>
+        `).join('')}
+      </div>
+      <input type="hidden" id="${inputId}" value="${selectedIcon}">
+    </div>`;
+}
+
+function selectIcon(inputId, icon) {
+  document.getElementById(inputId).value = icon;
+  document.getElementById(inputId + '-preview').textContent = icon;
+  document.querySelectorAll(`#${inputId}-picker .icon-opt`).forEach(el => {
+    el.classList.toggle('selected', el.textContent === icon);
+  });
+}
+
+function openAddGroup() {
+  const defaultIcon = '◉';
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">＋ New Group</div>
+    <div class="field" style="margin-bottom:12px">
+      <label>Group Name *</label>
+      <input id="new-group-name" placeholder="e.g. BGCA Partners">
+    </div>
+    ${iconPickerHTML(defaultIcon, 'new-group-icon')}
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewGroup()">Create Group</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('new-group-name')?.focus(), 50);
+}
+
+function saveNewGroup() {
+  const name = document.getElementById('new-group-name').value.trim();
+  if (!name) { toast('Group name is required.', 'danger'); return; }
+  if (GROUPS_LIST.includes(name)) { toast('That group already exists.', 'danger'); return; }
+  const icon = document.getElementById('new-group-icon')?.value || '◉';
+  groupIcons[name] = icon;
+  saveGroupIcons();
+  GROUPS_LIST.push(name);
+  GROUPS_LIST.sort();
+  saveGroupsList();
+  closeModal();
+  populateGroupFilter();
+  renderGroupMgr();
+  renderSidebarGroups();
+  toast(`Group "${icon} ${name}" created!`, 'success');
+}
+
+function openRenameGroup(oldName) {
+  const activeCount   = contacts.filter(c => c.group === oldName && c.action !== 'Archive').length;
+  const archivedCount = contacts.filter(c => c.group === oldName && c.action === 'Archive').length;
+  const currentIcon   = getGroupIcon(oldName);
+  const archivedNote  = archivedCount > 0
+    ? `<span style="font-size:12px;color:var(--text3)"> (+${archivedCount} archived)</span>`
+    : '';
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">✎ Edit Group</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">
+      Renaming <strong style="color:var(--text)">${currentIcon} ${oldName}</strong> will update
+      <strong style="color:var(--accent)">${activeCount}</strong> active contact${activeCount !== 1 ? 's' : ''}${archivedNote}.
+    </p>
+    <div class="field" style="margin-bottom:12px">
+      <label>Group Name *</label>
+      <input id="rename-group-input" value="${oldName}">
+    </div>
+    ${iconPickerHTML(currentIcon, 'rename-group-icon')}
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRenameGroup('${oldName.replace(/'/g,"\\'")}')">Save</button>
+    </div>
+  `);
+  const inp = document.getElementById('rename-group-input');
+  if (inp) { inp.focus(); inp.select(); }
+}
+
+function saveRenameGroup(oldName) {
+  const newName = document.getElementById('rename-group-input').value.trim();
+  const newIcon = document.getElementById('rename-group-icon')?.value || getGroupIcon(oldName);
+  if (!newName) { toast('Name cannot be empty.', 'danger'); return; }
+  if (newName !== oldName && GROUPS_LIST.includes(newName)) {
+    toast('A group with that name already exists.', 'danger'); return;
+  }
+  // Update icon
+  if (groupIcons[oldName] !== undefined) delete groupIcons[oldName];
+  groupIcons[newName] = newIcon;
+  saveGroupIcons();
+  // Rename contacts if name changed
+  if (newName !== oldName) {
+    contacts.forEach(c => { if (c.group === oldName) c.group = newName; });
+    const idx = GROUPS_LIST.indexOf(oldName);
+    if (idx >= 0) GROUPS_LIST[idx] = newName;
+    GROUPS_LIST.sort();
+    saveGroupsList();
+  }
+  // Always save in case icon-only change affects export
+  save();
+  closeModal();
+  populateGroupFilter();
+  refreshAll();
+  renderGroupMgr();
+  renderSidebarGroups();
+  toast(`Group updated to "${newIcon} ${newName}"!`, 'success');
+}
+
+function openDeleteGroup(name) {
+  const activeCount   = contacts.filter(c => c.group === name && c.action !== 'Archive').length;
+  const archivedCount = contacts.filter(c => c.group === name && c.action === 'Archive').length;
+  const totalCount    = activeCount + archivedCount;
+  const otherGroups   = GROUPS_LIST.filter(g => g !== name);
+  const archivedNote  = archivedCount > 0
+    ? `<div style="font-size:12px;color:var(--text3);margin-top:4px">(includes ${archivedCount} archived contact${archivedCount!==1?'s':''})</div>`
+    : '';
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="confirm-modal">
+      <div class="confirm-icon">⚠</div>
+      <div class="modal-title">Delete Group?</div>
+      <div class="confirm-msg">
+        <strong style="color:var(--text)">${name}</strong> has <strong style="color:var(--accent)">${totalCount}</strong> contact${totalCount !== 1 ? 's' : ''}.
+        ${archivedNote}
+        ${totalCount > 0 ? 'Choose what to do with them:' : 'This group is empty and will be removed.'}
+      </div>
+      ${totalCount > 0 ? `
+      <div class="field" style="margin-bottom:1.25rem;text-align:left">
+        <label>Move contacts to</label>
+        <select id="reassign-group">
+          <option value="__delete__">— Delete these contacts permanently —</option>
+          ${otherGroups.map(g => `<option value="${g}">${g}</option>`).join('')}
+        </select>
+      </div>` : ''}
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDeleteGroup('${name.replace(/'/g,"\\'")}', ${totalCount})">Delete Group</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmDeleteGroup(name, count) {
+  const reassign = count > 0 ? document.getElementById('reassign-group')?.value : null;
+  if (reassign === '__delete__') {
+    contacts = contacts.filter(c => c.group !== name);
+    toast(`Group "${name}" and ${count} contact${count!==1?'s':''} deleted.`, 'danger');
+  } else if (reassign) {
+    contacts.forEach(c => { if (c.group === name) c.group = reassign; });
+    toast(`Group "${name}" deleted — ${count} contact${count!==1?'s':''} moved to "${reassign}".`, 'success');
+  } else {
+    toast(`Group "${name}" deleted.`, 'success');
+  }
+  const idx = GROUPS_LIST.indexOf(name);
+  if (idx >= 0) GROUPS_LIST.splice(idx, 1);
+  delete groupIcons[name];
+  saveGroupIcons();
+  saveGroupsList();
+  save();
+  closeModal();
+  populateGroupFilter();
+  refreshAll();
+  renderGroupMgr();
+  renderSidebarGroups();
+}
+
+function saveContact(id) {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { toast('Name is required.', 'danger'); return; }
+
+  const vals = {
+    name,
+    role:     document.getElementById('f-role').value.trim(),
+    company:  document.getElementById('f-company').value.trim(),
+    phone:    document.getElementById('f-phone').value.trim(),
+    email:    document.getElementById('f-email').value.trim(),
+    linkedin: document.getElementById('f-linkedin').value.trim(),
+    location: document.getElementById('f-location').value.trim(),
+    group:    document.getElementById('f-group').value,
+    category: document.getElementById('f-cat').value,
+    level:    document.getElementById('f-level').value,
+    action:   document.getElementById('f-action').value,
+    notes:    document.getElementById('f-notes').value.trim(),
+  };
+
+  if (id === 0) {
+    contacts.push({
+      ...vals,
+      id: nextId(),
+      lastContact: null,
+      interactionLog: [],
+      reminder: null,
+      reminderNote: '',
+    });
+    toast('Contact added!', 'success');
+  } else {
+    const idx = contacts.findIndex(c => c.id === id);
+    if (idx >= 0) contacts[idx] = { ...contacts[idx], ...vals };
+    toast('Contact updated!', 'success');
+  }
+
+  save();
+  closeModal();
+  populateGroupFilter();
+  refreshAll();
+}
+
+// ── Delete ──
+function confirmDelete(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="confirm-modal">
+      <div class="confirm-icon">⚠</div>
+      <div class="modal-title">Delete Contact?</div>
+      <div class="confirm-msg">
+        You are about to permanently delete<br>
+        <span class="confirm-name">${c.name}</span><br>
+        from your network. This cannot be undone.
+      </div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="deleteContact(${c.id})">Delete permanently</button>
+      </div>
+    </div>
+  `);
+}
+
+function deleteContact(id) {
+  const c = contacts.find(x => x.id === id);
+  contacts = contacts.filter(x => x.id !== id);
+  save();
+  closeModal();
+  toast(`${c?.name || 'Contact'} deleted.`, 'danger');
+  populateGroupFilter();
+  refreshAll();
+}
+
+// ── Log contact ──
+let _undoTimer = null;
+
+function logContact(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const prev = c.lastContact;
+  const prevLog = JSON.parse(JSON.stringify(c.interactionLog || []));
+  c.lastContact = new Date().toISOString();
+  if (!c.interactionLog) c.interactionLog = [];
+  c.interactionLog.push({ date: c.lastContact, note: 'Contact logged', type: 'Other' });
+  save();
+  refreshAll();
+  // If the view modal is open for this contact, refresh it
+  const overlay = document.getElementById('modal-overlay');
+  if (overlay && !overlay.classList.contains('hidden')) openView(id);
+  toastUndo(
+    `Logged contact with ${c.name.split(' ')[0]} ✓`,
+    () => {
+      c.lastContact = prev;
+      c.interactionLog = prevLog;
+      save();
+      refreshAll();
+      toast('Undone.', 'danger');
+    }
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// INTERACTION LOG
+// ══════════════════════════════════════════════════════
+function addLogEntry(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const note = document.getElementById('log-note-input')?.value.trim();
+  if (!note) { toast('Please write something before saving.', 'danger'); return; }
+  const type = document.getElementById('log-type-sel')?.value || 'Other';
+  if (!c.interactionLog) c.interactionLog = [];
+  c.interactionLog.push({ date: new Date().toISOString(), note, type });
+  c.lastContact = new Date().toISOString();
+  save();
+  openView(id);
+  toast('Interaction logged!', 'success');
+}
+
+function deleteLogEntry(contactId, entryIndex) {
+  const c = contacts.find(x => x.id === contactId);
+  if (!c || !c.interactionLog) return;
+  c.interactionLog.splice(entryIndex, 1);
+  save();
+  openView(contactId);
+  toast('Entry removed.', 'danger');
+}
+
+// ══════════════════════════════════════════════════════
+// FOLLOW-UP REMINDERS
+// ══════════════════════════════════════════════════════
+function getReminderStatus(dateStr) {
+  if (!dateStr) return { cls: 'ok', label: '' };
+  const diff = Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+  if (diff < 0)  return { cls: 'due',  label: `${Math.abs(diff)}d overdue` };
+  if (diff === 0) return { cls: 'due', label: 'Due today' };
+  if (diff <= 3)  return { cls: 'soon', label: `In ${diff}d` };
+  return { cls: 'ok', label: fmtDate(dateStr) };
+}
+
+function saveReminder(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const date = document.getElementById('reminder-date')?.value;
+  const note = document.getElementById('reminder-note')?.value.trim();
+  if (!date) { toast('Pick a date first.', 'danger'); return; }
+  c.reminder = date;
+  c.reminderNote = note || '';
+  save();
+  openView(id);
+  refreshAll();
+  toast(`Reminder set for ${fmtDate(date)}!`, 'success');
+}
+
+function clearReminder(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  c.reminder = null;
+  c.reminderNote = '';
+  save();
+  openView(id);
+  refreshAll();
+  toast('Reminder cleared.', 'success');
+}
+
+function getDueFollowups() {
+  const today = new Date().toISOString().slice(0, 10);
+  return contacts.filter(c => c.name && c.reminder && c.reminder <= today && c.action !== 'Archive');
+}
+
+function renderFollowups() {
+  const grid  = document.getElementById('followup-grid');
+  const noEl  = document.getElementById('no-followups');
+  if (!grid) return;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const all = contacts
+    .filter(c => c.name && c.reminder && c.action !== 'Archive')
+    .sort((a, b) => a.reminder.localeCompare(b.reminder));
+
+  if (!all.length) {
+    grid.innerHTML = '';
+    noEl.classList.remove('hidden');
+    return;
+  }
+  noEl.classList.add('hidden');
+
+  grid.innerHTML = all.map(c => {
+    const st = getReminderStatus(c.reminder);
+    const overdue = c.reminder < today;
+    const soon    = st.cls === 'soon';
+    const cardCls = overdue ? 'overdue' : soon ? 'due-soon' : '';
+    const stripCls = overdue ? 'fu-strip-overdue' : soon ? 'fu-strip-soon' : 'fu-strip-ok';
+    const stripIcon = overdue ? '🔴' : soon ? '🟡' : '🟢';
+    const stripText = overdue
+      ? `Overdue — ${st.label}`
+      : soon ? `Coming up — ${st.label}`
+      : `Scheduled — ${st.label}`;
+    const fullDate = fmtDate(c.reminder);
+    const health = getHealth(c);
+
+    return `
+      <div class="fu-card ${cardCls}">
+        <div class="fu-status-strip ${stripCls}">
+          <span>${stripIcon}</span> ${stripText}
+        </div>
+        <div class="fu-body">
+          <div class="avatar" style="width:44px;height:44px;font-size:14px;flex-shrink:0">${initials(c.name)}</div>
+          <div class="fu-info">
+            <div class="fu-name">${c.name}</div>
+            <div class="fu-sub">${c.role || '—'}${c.company ? ' · ' + c.company : ''}</div>
+            <div class="fu-sub">${c.group || ''} · ${c.location || ''} · <span class="health health-${health}" style="font-size:11px;padding:1px 7px">${health.toUpperCase()}</span></div>
+            <div class="fu-date">📅 ${fullDate}</div>
+            ${c.reminderNote ? `<div class="fu-note">"${c.reminderNote}"</div>` : ''}
+          </div>
+          <div class="fu-actions">
+            <button class="icon-btn" title="View contact" onclick="openView(${c.id})" style="font-size:13px;width:34px;height:34px">☰</button>
+            <button class="icon-btn log" title="Log &amp; clear reminder" onclick="logAndClear(${c.id})" style="width:34px;height:34px;font-size:16px">✓</button>
+            <button class="icon-btn del" title="Clear reminder" onclick="clearReminder(${c.id})" style="width:34px;height:34px">✕</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function logAndClear(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const prevLastContact  = c.lastContact;
+  const prevReminder     = c.reminder;
+  const prevReminderNote = c.reminderNote;
+  const prevLog          = JSON.parse(JSON.stringify(c.interactionLog || []));
+
+  c.lastContact  = new Date().toISOString();
+  c.reminder     = null;
+  c.reminderNote = '';
+  if (!c.interactionLog) c.interactionLog = [];
+  c.interactionLog.push({
+    date: c.lastContact,
+    note: prevReminderNote ? `Follow-up: ${prevReminderNote}` : 'Follow-up completed',
+    type: 'Other'
+  });
+
+  save();
+  refreshAll();
+  toastUndo(`Logged & cleared reminder for ${c.name.split(' ')[0]} ✓`, () => {
+    c.lastContact  = prevLastContact;
+    c.reminder     = prevReminder;
+    c.reminderNote = prevReminderNote;
+    c.interactionLog = prevLog;
+    save();
+    refreshAll();
+    toast('Undone — reminder restored.', 'danger');
+  });
+}
+
+function clearReminder(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  c.reminder = null;
+  c.reminderNote = '';
+  save();
+  // Only refresh the view modal if it's open AND showing this specific contact
+  const overlay = document.getElementById('modal-overlay');
+  const viewName = document.querySelector('.view-name');
+  if (overlay && !overlay.classList.contains('hidden') && viewName && viewName.textContent === c.name) {
+    openView(id);
+  }
+  refreshAll();
+  toast('Reminder cleared.', 'success');
+}
+function toggleArchive(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  const wasArchived = c.action === 'Archive';
+  const prev = c.action;
+  c.action = wasArchived ? 'Maintain' : 'Archive';
+  save();
+  refreshAll();
+  toastUndo(
+    wasArchived ? `${c.name.split(' ')[0]} unarchived ↺` : `${c.name.split(' ')[0]} archived ⬚`,
+    () => { c.action = prev; save(); refreshAll(); toast('Undone.', 'danger'); }
+  );
+}
+
+// ── Toast ──
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-dot"></span>${msg}`;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .3s';
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+function toastUndo(msg, undoFn) {
+  // Remove any existing undo toast
+  document.querySelectorAll('.toast-undo').forEach(e => e.remove());
+  if (_undoTimer) clearTimeout(_undoTimer);
+
+  const el = document.createElement('div');
+  el.className = 'toast success toast-undo';
+  el.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:260px';
+  el.innerHTML = `
+    <span class="toast-dot"></span>
+    <span style="flex:1">${msg}</span>
+    <button onclick="this.closest('.toast-undo')._undo()" style="
+      background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+      color:#fff;border-radius:5px;padding:3px 10px;font-size:11px;
+      cursor:pointer;font-family:var(--font);font-weight:600;white-space:nowrap;flex-shrink:0
+    ">Undo</button>
+  `;
+  el._undo = () => {
+    clearTimeout(_undoTimer);
+    el.remove();
+    undoFn();
+  };
+  document.body.appendChild(el);
+
+  _undoTimer = setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .3s';
+    setTimeout(() => el.remove(), 300);
+  }, 20000);
+}
+
+// ══════════════════════════════════════════════════════
+// EXPORT / IMPORT / BACKUP
+// ══════════════════════════════════════════════════════
+const BACKUP_KEY = 'crm_last_backup_v1';
+const BACKUP_INTERVAL_DAYS = 30;
+
+function exportData() {
+  const payload = {
+    version: '3.0',
+    exportedAt: new Date().toISOString(),
+    contacts: contacts,
+    groups: GROUPS_LIST,
+    groupIcons: groupIcons,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href     = url;
+  a.download = `Network_CRM_Backup_${date}.json`;
+  // Append to body so Safari mobile triggers the download correctly
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  // Record backup timestamp
+  localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+  updateLastBackupLabel();
+  dismissBackupBanner();
+  toast(`Backup saved — ${contacts.filter(c=>c.name).length} contacts exported ✓`, 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const payload = JSON.parse(e.target.result);
+
+      // Support both raw array and wrapped payload
+      const importedContacts = Array.isArray(payload) ? payload : payload.contacts;
+      const importedGroups   = payload.groups || null;
+
+      if (!importedContacts || !Array.isArray(importedContacts)) {
+        toast('Invalid file — no contacts found.', 'danger'); return;
+      }
+
+      // Show confirmation modal before overwriting
+      const count = importedContacts.filter(c => c.name).length;
+      const exportDate = payload.exportedAt
+        ? `Exported: ${fmtDate(payload.exportedAt)}`
+        : 'Date unknown';
+
+      openModal(`
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="confirm-modal">
+          <div class="confirm-icon">↑</div>
+          <div class="modal-title">Import Backup?</div>
+          <div class="confirm-msg">
+            This will <strong style="color:var(--red)">replace your current data</strong> with:<br><br>
+            <span class="confirm-name">${count} contacts</span><br>
+            <span style="font-size:12px;color:var(--text3)">${exportDate}</span><br><br>
+            Your current data will be overwritten. Make sure you have a backup first.
+          </div>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="confirmImport()">Import</button>
+          </div>
+        </div>
+      `);
+
+      // Stash for confirmation
+      window._pendingImport = { contacts: importedContacts, groups: importedGroups, icons: payload.groupIcons || null };
+    } catch(err) {
+      toast('Could not read file — make sure it\'s a valid CRM backup.', 'danger');
+    }
+  };
+  reader.readAsText(file);
+  // Reset input so the same file can be re-imported
+  event.target.value = '';
+}
+
+function confirmImport() {
+  const { contacts: imported, groups, icons } = window._pendingImport || {};
+  if (!imported) return;
+
+  contacts = imported.map(normaliseContact);
+  if (groups) {
+    GROUPS_LIST = groups;
+    saveGroupsList();
+  }
+  if (icons) {
+    groupIcons = icons;
+    saveGroupIcons();
+  }
+
+  save();
+  closeModal();
+  populateGroupFilter();
+  renderSidebarGroups();
+  refreshAll();
+  loadBrand();
+  localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+  updateLastBackupLabel();
+  dismissBackupBanner();
+  toast(`Imported ${contacts.filter(c=>c.name).length} contacts successfully ✓`, 'success');
+  window._pendingImport = null;
+}
+
+function checkBackupReminder() {
+  const last = localStorage.getItem(BACKUP_KEY);
+  const el   = document.getElementById('backup-banner-wrap');
+  if (!el) return;
+
+  if (!last) {
+    // Never backed up — show after 7 days of use
+    const firstUse = localStorage.getItem('crm_first_use_v1');
+    if (!firstUse) {
+      localStorage.setItem('crm_first_use_v1', new Date().toISOString());
+      return;
+    }
+    const daysSinceFirst = Math.floor((Date.now() - new Date(firstUse)) / 86400000);
+    if (daysSinceFirst < 7) return;
+    showBackupBanner('You haven\'t backed up your CRM yet.', 'Back up now before you lose your data.');
+    return;
+  }
+
+  const daysSince = Math.floor((Date.now() - new Date(last)) / 86400000);
+  if (daysSince >= BACKUP_INTERVAL_DAYS) {
+    const d = Math.round(daysSince);
+    showBackupBanner(
+      `Your last backup was ${d} days ago.`,
+      'Export a fresh backup to keep your data safe.'
+    );
+  }
+}
+
+function showBackupBanner(title, sub) {
+  const el = document.getElementById('backup-banner-wrap');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="backup-banner" id="backup-banner">
+      <span class="bb-icon">💾</span>
+      <span class="bb-text">
+        <strong>${title}</strong>${sub}
+      </span>
+      <button class="backup-btn" onclick="exportData()">Export now</button>
+      <button class="backup-dismiss" onclick="dismissBackupBanner()" title="Remind me later">✕</button>
+    </div>`;
+}
+
+function dismissBackupBanner() {
+  const el = document.getElementById('backup-banner-wrap');
+  if (el) el.innerHTML = '';
+}
+
+function updateLastBackupLabel() {
+  const el  = document.getElementById('last-backup-label');
+  const last = localStorage.getItem(BACKUP_KEY);
+  if (!el) return;
+  if (!last) { el.textContent = 'Never backed up'; return; }
+  const days = Math.floor((Date.now() - new Date(last)) / 86400000);
+  el.textContent = days === 0 ? 'Backed up today ✓' : `Last backup: ${days}d ago`;
+  el.style.color = days >= BACKUP_INTERVAL_DAYS ? 'var(--amber)' : 'var(--text3)';
+}
+
+// ══════════════════════════════════════════════════════
+// BRAND SETTINGS
+// ══════════════════════════════════════════════════════
+const BRAND_KEY = 'crm_brand_v1';
+
+function loadBrand() {
+  const stored = JSON.parse(localStorage.getItem(BRAND_KEY) || '{}');
+  const name = stored.name || 'Your Name';
+  const sub  = stored.sub  || 'Network CRM';
+  document.getElementById('brand-name-text').textContent = name;
+  document.getElementById('brand-sub-text').textContent  = sub;
+  document.getElementById('brand-year').textContent      = new Date().getFullYear();
+  document.title = `${name} — ${sub} ${new Date().getFullYear()}`;
+}
+
+function openBrandSettings() {
+  const stored = JSON.parse(localStorage.getItem(BRAND_KEY) || '{}');
+  openModal(`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">✎ Customize Title</div>
+    <div class="field" style="margin-bottom:12px">
+      <label>Your Name</label>
+      <input id="brand-name-input" value="${stored.name || 'Your Name'}" placeholder="Your Name">
+    </div>
+    <div class="field" style="margin-bottom:1.5rem">
+      <label>Subtitle</label>
+      <input id="brand-sub-input" value="${stored.sub || 'Network CRM'}" placeholder="Network CRM">
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:1.25rem">
+      The year updates automatically — always shows the current year.
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBrand()">Save</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('brand-name-input')?.focus(), 50);
+}
+
+function saveBrand() {
+  const name = document.getElementById('brand-name-input').value.trim() || 'Your Name';
+  const sub  = document.getElementById('brand-sub-input').value.trim()  || 'Network CRM';
+  localStorage.setItem(BRAND_KEY, JSON.stringify({ name, sub }));
+  pushRemote();
+  loadBrand();
+  closeModal();
+  toast('Title updated!', 'success');
+}
+
+// ══════════════════════════════════════════════════════
+// INIT  (now runs only AFTER a successful login)
+// ══════════════════════════════════════════════════════
+function bootApp() {
+  load();
+  loadGroupIcons();
+  loadGroupsList();
+  populateGroupFilter();
+  refreshAll();
+  renderSidebarGroups();
+  showPage('contacts');
+  document.getElementById('sa-name').textContent = ' ↑';
+  checkBackupReminder();
+  updateLastBackupLabel();
+  loadBrand();
+  const _bd = document.getElementById('crm-build-date');
+  if (_bd) _bd.textContent = new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'});
+}
+
+// Kick off the login gate; bootApp() fires once authenticated.
+startCrm();
+</script>
+</body>
+</html>
