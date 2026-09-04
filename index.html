@@ -1177,6 +1177,12 @@ td {
           <option title="Solid relationship — check in periodically.">Maintain</option>
           <option title="No longer active — hidden from main view, data preserved.">Archive</option>
         </select>
+        <select class="filter-sel" id="team-sel" onchange="renderContacts()">
+          <option value="">All Contacted By</option>
+          <option value="Annie">Contacted by Annie</option>
+          <option value="Kaitlin">Contacted by Kaitlin</option>
+          <option value="__none__">Not yet contacted</option>
+        </select>
         <button class="btn btn-sm" id="clear-filters-btn" onclick="clearFilters()" title="Clear all filters" style="display:none;color:var(--amber);border-color:var(--amber-bg)">✕ Clear</button>
       </div>
 
@@ -1194,6 +1200,7 @@ td {
                 <th onclick="sortBy('level')">Strength <span class="sort-arrow" id="sa-level"></span></th>
                 <th onclick="sortBy('lastContact')">Last Contact <span class="sort-arrow" id="sa-lastContact"></span></th>
                 <th>Health</th>
+                <th onclick="sortBy('contactedBy')">Contacted By <span class="sort-arrow" id="sa-contactedBy"></span></th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1448,6 +1455,7 @@ function normaliseContact(c) {
   if (c.reminder === undefined)   c.reminder = null;
   if (!c.reminderNote)            c.reminderNote = '';
   if (c.lastContact === undefined) c.lastContact = null;
+  if (c.contactedBy === undefined) c.contactedBy = '';
   return c;
 }
 
@@ -1606,6 +1614,18 @@ function catBadge(c) {
   return `<span class="badge badge-${(c||'network').toLowerCase()}">${c||'—'}</span>`;
 }
 
+// ── Contacted By (team member who reached out) ──
+const TEAM_LIST = ['Annie', 'Kaitlin'];
+const TEAM_COLORS = {
+  Annie:   { bg: 'var(--teal-bg)',   c: 'var(--teal)' },
+  Kaitlin: { bg: 'var(--purple-bg)', c: 'var(--purple)' },
+};
+function contactedByBadge(name) {
+  if (!name) return `<span style="font-size:11px;color:var(--text3)">— not yet —</span>`;
+  const col = TEAM_COLORS[name] || { bg: 'var(--surface3)', c: 'var(--text2)' };
+  return `<span class="badge" style="background:${col.bg};color:${col.c}">✓ ${name}</span>`;
+}
+
 // ── Cold priority contacts ──
 function coldPriority() {
   return contacts.filter(c => {
@@ -1623,6 +1643,7 @@ function getFiltered() {
   const h = document.getElementById('health-sel')?.value || '';
   const cat = document.getElementById('cat-sel')?.value || '';
   const act = document.getElementById('action-sel')?.value || '';
+  const team = document.getElementById('team-sel')?.value || '';
 
   let list = contacts.filter(c => c.name);
 
@@ -1642,6 +1663,7 @@ function getFiltered() {
   }
   if (cat) list = list.filter(c => c.category === cat);
   if (act) list = list.filter(c => c.action === act);
+  if (team) list = list.filter(c => team === '__none__' ? !c.contactedBy : c.contactedBy === team);
 
   list.sort((a, b) => {
     if (sortCol === 'lastContact') {
@@ -1830,6 +1852,7 @@ function renderContacts() {
       <td>${levelBadge(c.level)}</td>
       <td>${lastContactCell(c)}</td>
       <td>${healthEl(c)}</td>
+      <td>${contactedByBadge(c.contactedBy)}</td>
       <td>
         <div class="action-cell">
           <button class="icon-btn" title="View history &amp; log" onclick="openView(${c.id})" style="font-size:13px">☰</button>
@@ -1957,6 +1980,7 @@ function filterGroup(g) {
   document.getElementById('health-sel').value = '';
   document.getElementById('cat-sel').value = '';
   document.getElementById('action-sel').value = '';
+  { const ts = document.getElementById('team-sel'); if (ts) ts.value = ''; }
   document.getElementById('search-input').value = '';
   window._coldFilter = false;
   showPage('contacts');
@@ -1970,6 +1994,7 @@ function filterByHealth(h) {
   document.getElementById('group-sel').value = '';
   document.getElementById('cat-sel').value = '';
   document.getElementById('action-sel').value = '';
+  { const ts = document.getElementById('team-sel'); if (ts) ts.value = ''; }
   document.getElementById('search-input').value = '';
   // For cold, we need a special combined filter — temporarily override getFiltered via flag
   window._coldFilter = (h === 'cold');
@@ -1994,6 +2019,7 @@ function clearFilters() {
   document.getElementById('health-sel').value = '';
   document.getElementById('cat-sel').value = '';
   document.getElementById('action-sel').value = '';
+  const ts = document.getElementById('team-sel'); if (ts) ts.value = '';
   window._coldFilter = false;
   renderSidebarGroups();
   renderContacts();
@@ -2005,14 +2031,15 @@ function hasActiveFilters() {
     document.getElementById('group-sel')?.value ||
     document.getElementById('health-sel')?.value ||
     document.getElementById('cat-sel')?.value ||
-    document.getElementById('action-sel')?.value
+    document.getElementById('action-sel')?.value ||
+    document.getElementById('team-sel')?.value
   );
 }
 
 function sortBy(col) {
   if (sortCol === col) sortDir *= -1;
   else { sortCol = col; sortDir = 1; }
-  ['name','role','location','category','level','lastContact'].forEach(c => {
+  ['name','role','location','category','level','lastContact','contactedBy'].forEach(c => {
     const el = document.getElementById(`sa-${c}`);
     if (el) el.textContent = '';
   });
@@ -2065,6 +2092,7 @@ function openView(id) {
       <div class="detail-item"><div class="di-label">Location</div><div class="di-val">${c.location || '—'}</div></div>
       <div class="detail-item"><div class="di-label">Group</div><div class="di-val">${c.group || '—'}</div></div>
       <div class="detail-item"><div class="di-label">Action</div><div class="di-val">${c.action || '—'}</div></div>
+      <div class="detail-item"><div class="di-label">Contacted By</div><div class="di-val">${contactedByBadge(c.contactedBy)}</div></div>
       <div class="detail-item"><div class="di-label">Last Contact</div><div class="di-val">${healthLabel(c)}</div></div>
       ${c.phone ? `<div class="detail-item"><div class="di-label">Phone</div><div class="di-val">${c.phone}</div></div>` : ''}
       ${c.email ? `<div class="detail-item"><div class="di-label">Email</div><div class="di-val"><a href="mailto:${c.email}" style="color:var(--accent)">${c.email}</a></div></div>` : ''}
@@ -2175,7 +2203,7 @@ function sel(id, opts, val) {
 function openEdit(id) {
   const isNew = !id;
   const c = isNew
-    ? { id: 0, name:'', role:'', company:'', phone:'', email:'', linkedin:'', location:'', group:'Network', category:'Network', level:'New', action:'Build', notes:'' }
+    ? { id: 0, name:'', role:'', company:'', phone:'', email:'', linkedin:'', location:'', group:'Network', category:'Network', level:'New', action:'Build', notes:'', contactedBy:'' }
     : contacts.find(x => x.id === id);
   if (!c) return;
 
@@ -2193,6 +2221,13 @@ function openEdit(id) {
       <div class="field"><label>Group</label>${sel('f-group', getGroupsList(), c.group)}</div>
       <div class="field"><label>Category</label>${sel('f-cat', CATS_LIST, c.category)}</div>
       <div class="field"><label>Strength</label>${sel('f-level', LEVELS_LIST, c.level)}</div>
+      <div class="field">
+        <label>Contacted By</label>
+        <select id="f-contactedby">
+          <option value=""${!c.contactedBy ? ' selected' : ''}>— Not contacted yet —</option>
+          ${TEAM_LIST.map(t => `<option${c.contactedBy === t ? ' selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
       <div class="field full">
         <label>Action</label>
         ${sel('f-action', ACTIONS_LIST, c.action)}
@@ -2489,6 +2524,7 @@ function saveContact(id) {
     level:    document.getElementById('f-level').value,
     action:   document.getElementById('f-action').value,
     notes:    document.getElementById('f-notes').value.trim(),
+    contactedBy: document.getElementById('f-contactedby').value,
   };
 
   if (id === 0) {
