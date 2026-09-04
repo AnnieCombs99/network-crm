@@ -1335,8 +1335,8 @@ async function doPush() {
     brand:      JSON.parse(localStorage.getItem(BRAND_KEY)  || 'null'),
   };
   try {
-    const { error } = await sb.from('crm_state')
-      .upsert({ owner: _session.user.id, data: doc }, { onConflict: 'owner' });
+    const { error } = await sb.from('crm_shared')
+      .upsert({ id: 'main', data: doc }, { onConflict: 'id' });
     setSyncStatus(error ? 'error' : 'saved');
     if (error) console.error('Cloud save failed:', error);
     else if (error === null) { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch(e){} }
@@ -1351,8 +1351,8 @@ async function doPush() {
 // so all existing render/save logic keeps working unchanged.
 async function hydrateFromRemote() {
   try {
-    const { data, error } = await sb.from('crm_state')
-      .select('data').eq('owner', _session.user.id).maybeSingle();
+    const { data, error } = await sb.from('crm_shared')
+      .select('data').eq('id', 'main').maybeSingle();
     if (error) { console.error('Cloud load failed:', error); return false; }
     if (data && data.data && Array.isArray(data.data.contacts)) {
       const d = data.data;
